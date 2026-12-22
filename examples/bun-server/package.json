@@ -11,7 +11,7 @@
     "@types/bun": "^1.5.0",
     "@types/node": "^22.20.8",
     "typescript": "^6.0.3",
-    "vavite": "7.0.1",
+    "vavite": "7.0.2",
     "vite": "^8.4.5"
   }
 }
