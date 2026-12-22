@@ -36,8 +36,7 @@ export interface VaviteOptions {
 }
 
 export type VaviteEntry =
-	| VaviteRunnableHandlerEntry
-	| VaviteRunnableServerEntry;
+	VaviteRunnableHandlerEntry | VaviteRunnableServerEntry;
 
 export interface VaviteRunnableHandlerEntry {
 	type?: "runnable-handler";

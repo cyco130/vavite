@@ -10,7 +10,7 @@ pnpm install
 
 Local development expects the latest minor of the most recent Node LTS, and a recent pnpm. The published package supports a broader range — every active LTS and every Current release — but dev/build scripts may rely on features that landed in recent LTS minors.
 
-Concrete pins live in `engines.node` ([packages/vavite/package.json](packages/vavite/package.json), the published support range) and the `pnpm/action-setup` step in `.github/workflows/*.yml` (pnpm version). Renovate keeps both current.
+Concrete pins live in `engines.node` ([packages/vavite/package.json](packages/vavite/package.json), the published support range) and the `packageManager` field in the root [package.json](package.json) (pnpm version, which `pnpm/action-setup` reads in CI). Renovate keeps both current.
 
 ## Layout
 
