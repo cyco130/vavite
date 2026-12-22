@@ -1,0 +1,24 @@
+{
+	"compilerOptions": {
+		"noEmit": true,
+
+		"forceConsistentCasingInFileNames": true,
+		"skipLibCheck": true,
+
+		"strict": true,
+		"noImplicitOverride": true,
+		"noUncheckedIndexedAccess": true,
+
+		"module": "preserve",
+		"esModuleInterop": true,
+		"verbatimModuleSyntax": true,
+		"isolatedModules": true,
+		"moduleDetection": "force",
+		"customConditions": ["import"],
+
+		"target": "es2022",
+		"lib": ["es2022"],
+
+		"types": ["node", "vite/client", "vavite/types"]
+	}
+}

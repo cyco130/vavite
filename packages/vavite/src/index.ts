@@ -141,6 +141,14 @@ export function vavite(options: VaviteOptions = {}): Plugin[] {
 
 	let defaultMiddlewareOrder: "pre" | "post" = "post";
 
+	// Server entries are imported when the dev server starts, but not before
+	// Vite has called the plugins' `buildStart` hooks: Some plugins, including
+	// Vite's own CSS plugin, set up state there that their `transform` hooks
+	// rely on. Vite calls `configureServer` first, so the import is deferred to
+	// our own `buildStart` hook unless someone has already started the build.
+	let buildStarted = false;
+	let loadServerEntries: (() => Promise<void>) | undefined;
+
 	const middlewarePlugin: Plugin = {
 		name: "vavite",
 
@@ -197,6 +205,10 @@ export function vavite(options: VaviteOptions = {}): Plugin[] {
 		},
 
 		configResolved(config) {
+			// A new config means a new dev server (e.g. after a restart)
+			buildStarted = false;
+			loadServerEntries = undefined;
+
 			const hasRoldown = this.meta.rolldownVersion !== undefined;
 			const optionsKey = hasRoldown
 				? ("rolldownOptions" as const)
@@ -244,6 +256,8 @@ export function vavite(options: VaviteOptions = {}): Plugin[] {
 			const postMiddlewares: Connect.NextHandleFunction[] = [];
 
 			const environments = new Set<RunnableDevEnvironment>();
+
+			const serverEntryLoaders: Array<() => Promise<void>> = [];
 
 			for (const [index, entry] of sortedEntries.entries()) {
 				const {
@@ -310,8 +324,28 @@ export function vavite(options: VaviteOptions = {}): Plugin[] {
 
 					vaviteMiddleware = vaviteRunnableHandlerMiddleware;
 				} else if (entry.type === "runnable-server") {
-					// Load the server module early
-					await environment.runner.import(entryPath).catch(() => {});
+					// Load the server module early so that the server is up before
+					// the first request
+					serverEntryLoaders.push(async () => {
+						try {
+							await environment.runner.import(entryPath);
+						} catch (error) {
+							// Don't take the dev server down: The middleware below will
+							// try again on the next request, which will succeed if the
+							// problem has been fixed in the meantime.
+							environment.logger.error(
+								`[vavite] Failed to load server entry ${JSON.stringify(entryPath)}\n${
+									error instanceof Error
+										? (error.stack ?? error.message)
+										: String(error)
+								}`,
+								{
+									timestamp: true,
+									error: error instanceof Error ? error : undefined,
+								},
+							);
+						}
+					});
 
 					const { proxyOptions } = entry;
 
@@ -411,6 +445,20 @@ export function vavite(options: VaviteOptions = {}): Plugin[] {
 				});
 			}
 
+			if (serverEntryLoaders.length) {
+				const load = async () => {
+					for (const loader of serverEntryLoaders) {
+						await loader();
+					}
+				};
+
+				if (buildStarted) {
+					await load();
+				} else {
+					loadServerEntries = load;
+				}
+			}
+
 			if (postMiddlewares.length) {
 				return () => {
 					for (const middleware of postMiddlewares) {
@@ -418,6 +466,30 @@ export function vavite(options: VaviteOptions = {}): Plugin[] {
 					}
 				};
 			}
+		},
+
+		buildStart: {
+			// Run after the `buildStart` hooks of all other plugins have completed.
+			order: "post",
+			// Rolldown's types deprecate this option because Rolldown always runs
+			// these hooks sequentially, but Vite's dev server still runs them in
+			// parallel without it.
+			// eslint-disable-next-line @typescript-eslint/no-deprecated
+			sequential: true,
+			async handler() {
+				// In development, Vite starts the build of the client environment
+				// when the dev server starts. Other environments are started
+				// lazily and, by default, without calling this hook.
+				if (this.environment.name !== "client") {
+					return;
+				}
+
+				buildStarted = true;
+
+				const load = loadServerEntries;
+				loadServerEntries = undefined;
+				await load?.();
+			},
 		},
 	};
 

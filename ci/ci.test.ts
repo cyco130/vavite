@@ -21,6 +21,8 @@ const page = pages[0];
 
 const baseCases: Array<{
 	framework: string;
+	/** Directory relative to this one. Defaults to `../examples/<framework>` */
+	dir?: string;
 	file: string;
 	packageManager?: "pnpm" | "bun";
 }> = [
@@ -37,10 +39,24 @@ const baseCases: Array<{
 		file: "src/routes/home.ts",
 		packageManager: "bun",
 	},
+	// A "runnable-server" entry that statically imports CSS. It used to be
+	// imported before Vite's CSS plugin was ready.
+	{
+		framework: "runnable-server-css",
+		dir: "fixtures/runnable-server-css",
+		file: "src/routes/home.ts",
+	},
+	{
+		framework: "runnable-server-css (bun)",
+		dir: "fixtures/runnable-server-css",
+		file: "src/routes/home.ts",
+		packageManager: "bun",
+	},
 ];
 
 const cases: Array<{
 	framework: string;
+	dir?: string;
 	file: string;
 	env: "production" | "development";
 	packageManager?: "pnpm" | "bun";
@@ -51,9 +67,12 @@ const cases: Array<{
 
 describe.each(cases)(
 	"$framework - $env ",
-	({ framework, env, file, packageManager = "pnpm" }) => {
+	({ framework, env, file, packageManager = "pnpm", dir: relativeDir }) => {
 		const ssr = framework.includes("ssr");
-		const dir = path.resolve(__dirname, "..", "examples", framework);
+		const dir = path.resolve(
+			__dirname,
+			relativeDir ?? path.join("..", "examples", framework),
+		);
 		let kill: LaunchAndTestCleanupFunction;
 
 		beforeAll(async () => {

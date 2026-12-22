@@ -10,6 +10,8 @@
     "kill-em-all": "^0.2.0",
     "puppeteer": "^25.19.0",
     "typescript": "^6.0.3",
+    "vavite": "workspace:*",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2"
   }
 }
