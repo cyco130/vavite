@@ -8,9 +8,9 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@nestjs/common": "^11.2.14",
-    "@nestjs/core": "^11.2.14",
-    "@nestjs/platform-express": "^11.2.14",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/platform-express": "^12.7.6",
     "express": "^5.3.0"
   },
   "devDependencies": {
