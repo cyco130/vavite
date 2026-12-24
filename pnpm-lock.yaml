@@ -335,8 +335,8 @@ importers:
         specifier: ^3.0.6
         version: 3.0.6
       '@types/koa__router':
-        specifier: ^12.0.5
-        version: 12.0.5
+        specifier: ^15.0.0
+        version: 15.0.0(koa@3.3.1)
       '@types/node':
         specifier: ^22.20.8
         version: 22.20.8
@@ -1029,8 +1029,9 @@ packages:
   '@types/koa@3.0.6':
     resolution: {integrity: sha512-DE+pHreOjYRFbEFpbZ0uWADh2EW6j0iKJzCTvnuGMouq6LX4fUL5nXp5gUqkAAG0yZBLE/uNN06Gpip2dwjPrw==}
 
-  '@types/koa__router@12.0.5':
-    resolution: {integrity: sha512-1HeLxuDn4n5it1yZYCSyOYXo++73zT0ffoviXnPxbwbxLbvDFEvWD9ZzpRiIpK4oKR0pi+K+Mk/ZjyROjW3HSw==}
+  '@types/koa__router@15.0.0':
+    resolution: {integrity: sha512-B7HZ7M32qSQg1Z7VD2G4w1gZvAsd/kuifW0WYbidFqrYzw9RasY/BO64EQYnaZl3KNU9PK2DyeVuSZHY6gqKVQ==}
+    deprecated: This is a stub types definition. @koa/router provides its own type definitions, so you do not need this installed.
 
   '@types/node@22.20.8':
     resolution: {integrity: sha512-HIbu2jGjtyPQptTmB/D/rtGXwdz5ZRxQ9AkMJCT/t7jNNg/+91X+pOBGV9/PC1Qt78QXrnptUfkssoDQyWgsAA==}
@@ -3827,9 +3828,12 @@ snapshots:
       '@types/koa-compose': 3.2.9
       '@types/node': 22.20.8
 
-  '@types/koa__router@12.0.5':
+  '@types/koa__router@15.0.0(koa@3.3.1)':
     dependencies:
-      '@types/koa': 3.0.6
+      '@koa/router': 15.7.2(koa@3.3.1)
+    transitivePeerDependencies:
+      - koa
+      - supports-color
 
   '@types/node@22.20.8':
     dependencies:
