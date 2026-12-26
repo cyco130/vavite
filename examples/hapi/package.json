@@ -8,12 +8,12 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@hapi/hapi": "^21.4.14"
+    "@hapi/hapi": "^21.4.15"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
     "typescript": "^6.0.3",
     "vavite": "7.0.2",
-    "vite": "^8.4.5"
+    "vite": "^8.4.6"
   }
 }
