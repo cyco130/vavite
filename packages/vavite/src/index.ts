@@ -36,7 +36,8 @@ export interface VaviteOptions {
 }
 
 export type VaviteEntry =
-	VaviteRunnableHandlerEntry | VaviteRunnableServerEntry;
+	| VaviteRunnableHandlerEntry
+	| VaviteRunnableServerEntry;
 
 export interface VaviteRunnableHandlerEntry {
 	type?: "runnable-handler";
@@ -302,7 +303,7 @@ export function vavite(options: VaviteOptions = {}): Plugin[] {
 						async (req, res, next) => {
 							const quotedEntry = JSON.stringify(entryPath);
 							try {
-								const module = await environment.runner.import(entryPath);
+								const module = await getRunner(environment).import(entryPath);
 								const imported = module[exportName];
 								if (typeof imported !== "function") {
 									throw new Error(
@@ -328,7 +329,7 @@ export function vavite(options: VaviteOptions = {}): Plugin[] {
 					// the first request
 					serverEntryLoaders.push(async () => {
 						try {
-							await environment.runner.import(entryPath);
+							await getRunner(environment).import(entryPath);
 						} catch (error) {
 							// Don't take the dev server down: The middleware below will
 							// try again on the next request, which will succeed if the
@@ -383,7 +384,7 @@ export function vavite(options: VaviteOptions = {}): Plugin[] {
 						async (req, res, next) => {
 							try {
 								// Try to reload the server module in case of previous errors
-								await environment.runner.import(entryPath);
+								await getRunner(environment).import(entryPath);
 
 								// Pass to correct proxy (websocket or http) based on the request
 								if (
@@ -420,27 +421,10 @@ export function vavite(options: VaviteOptions = {}): Plugin[] {
 
 			for (const environment of environments) {
 				closers.add(async () => {
-					if (environment.runner.hmrClient) {
-						const disposeDataPairs: [any, (data: any) => any][] = [];
-						for (const [id, dispose] of environment.runner.hmrClient
-							.disposeMap) {
-							const data = environment.runner.hmrClient.dataMap.get(id);
-							disposeDataPairs.push([data, dispose]);
-						}
-
-						const pruneDataPairs: [any, (data: any) => any][] = [];
-						for (const [id, prune] of environment.runner.hmrClient.pruneMap) {
-							const data = environment.runner.hmrClient.dataMap.get(id);
-							pruneDataPairs.push([data, prune]);
-						}
-
-						await Promise.allSettled(
-							disposeDataPairs.map(([data, dispose]) => dispose(data)),
-						);
-
-						await Promise.allSettled(
-							pruneDataPairs.map(([data, prune]) => prune(data)),
-						);
+					const { hmrClient } = environment.runner;
+					if (hmrClient) {
+						await callDisposeHandlers(hmrClient);
+						await callHandlers(hmrClient, [...hmrClient.pruneMap]);
 					}
 				});
 			}
@@ -474,7 +458,7 @@ export function vavite(options: VaviteOptions = {}): Plugin[] {
 			// Rolldown's types deprecate this option because Rolldown always runs
 			// these hooks sequentially, but Vite's dev server still runs them in
 			// parallel without it.
-			// eslint-disable-next-line @typescript-eslint/no-deprecated
+			// oxlint-disable-next-line typescript/no-deprecated
 			sequential: true,
 			async handler() {
 				// In development, Vite starts the build of the client environment
@@ -574,3 +558,66 @@ function simplifyEntryName(entryPath: string) {
 }
 
 const closers = new Set<() => Promise<void>>();
+
+type HMRClient = NonNullable<RunnableDevEnvironment["runner"]["hmrClient"]>;
+
+const fullReloadListeners = new WeakMap<HMRClient, () => Promise<void>>();
+
+/**
+ * Returns the module runner of the environment after making sure that the
+ * `dispose` handlers of its modules will be called when it reloads in full.
+ *
+ * On a full reload, Vite's module runner drops every module and imports the
+ * entries again. Unlike on a hot update, it calls no `dispose` handler, so
+ * whatever the old modules hold (a listening server, for instance) would
+ * stay around. It does notify the "vite:beforeFullReload" listeners first,
+ * and waits for them.
+ */
+function getRunner(environment: RunnableDevEnvironment) {
+	const runner = environment.runner;
+	const hmrClient = runner.hmrClient;
+
+	if (hmrClient) {
+		let listener = fullReloadListeners.get(hmrClient);
+		if (!listener) {
+			listener = () => callDisposeHandlers(hmrClient);
+			fullReloadListeners.set(hmrClient, listener);
+		}
+
+		// Checked on every call because `runner.clearCache()` removes all
+		// listeners.
+		const event = "vite:beforeFullReload";
+		const listeners = hmrClient.customListenersMap.get(event);
+		if (!listeners?.includes(listener)) {
+			hmrClient.customListenersMap.set(event, [...(listeners ?? []), listener]);
+		}
+	}
+
+	return runner;
+}
+
+/**
+ * Calls the `dispose` handlers of all modules and forgets them: A module
+ * registers its handler again when it runs again, and the handler of a
+ * module that doesn't must not be called a second time.
+ */
+async function callDisposeHandlers(hmrClient: HMRClient) {
+	const handlers = [...hmrClient.disposeMap];
+	hmrClient.disposeMap.clear();
+	await callHandlers(hmrClient, handlers);
+}
+
+async function callHandlers(
+	hmrClient: HMRClient,
+	handlers: [id: string, handler: (data: any) => void | Promise<void>][],
+) {
+	const results = await Promise.allSettled(
+		handlers.map(async ([id, handler]) => handler(hmrClient.dataMap.get(id))),
+	);
+
+	for (const result of results) {
+		if (result.status === "rejected") {
+			hmrClient.logger.error(result.reason);
+		}
+	}
+}

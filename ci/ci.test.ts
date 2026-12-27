@@ -52,6 +52,20 @@ const baseCases: Array<{
 		file: "src/routes/home.ts",
 		packageManager: "bun",
 	},
+	// A "runnable-server" entry that isn't an HMR boundary, so the edit makes
+	// Vite's module runner reload in full. The runner calls no `dispose`
+	// handler then, and the old server used to keep the port.
+	{
+		framework: "runnable-server-full-reload",
+		dir: "fixtures/runnable-server-full-reload",
+		file: "src/routes/home.ts",
+	},
+	{
+		framework: "runnable-server-full-reload (bun)",
+		dir: "fixtures/runnable-server-full-reload",
+		file: "src/routes/home.ts",
+		packageManager: "bun",
+	},
 ];
 
 const cases: Array<{
