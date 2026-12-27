@@ -8,7 +8,7 @@
     "build": "vite build --app"
   },
   "dependencies": {
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "express": "^5.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -18,8 +18,8 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "typescript": "^6.0.3",
+    "typescript": "^7.1.2",
     "vavite": "7.0.2",
-    "vite": "^8.4.5"
+    "vite": "^8.4.6"
   }
 }

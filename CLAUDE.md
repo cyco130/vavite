@@ -19,9 +19,9 @@ These are deliberate. Don't change them without a reason.
 - **ESM only.** No CJS output, no `"type": "commonjs"`. tsdown is configured for `format: ["esm"]` and `platform: "node"`.
 - **Strict TS** with `nodenext` module resolution, `noUncheckedIndexedAccess`, and `noImplicitOverride`.
 - **Relative imports use `.ts` extensions**, not `.js`. Lint enforces this; tsconfigs allow it via `allowImportingTsExtensions`. The point is that source runs natively under Node's TS support and Deno, no transpile step required.
-- **Tabs, 80 cols.** Markdown and `package.json` use 2-space indent (see [.prettierrc](.prettierrc)). Don't reformat with spaces.
+- **Tabs, 80 cols.** Markdown and `package.json` use 2-space indent (see [.oxfmtrc.json](.oxfmtrc.json)). Don't reformat with spaces.
 - **Node**: the published source in [packages/vavite/src/](packages/vavite/src/) targets the lowest `engines.node` major. The support range covers every active LTS and every Current release. Dev tooling, build configs, and scripts (e.g. `tsdown.config.ts`, `ci/ci.test.ts`) can assume the latest minor of the most recent LTS — features that landed in recent LTS minors are fair game there; Current-only features aren't. Off-limits inside the package `src/`.
-- **ESLint config** comes from `@cyco130/eslint-config/node`. Lint rules live there, not in-repo.
+- **Oxlint config** comes from `@cyco130/oxlint-config/node`. Lint rules live there, not in-repo. Every rule is a warning; `--deny-warnings` is what makes them fail. The type-aware rules run on `oxlint-tsgolint`, which is a peer dependency of the config and not listed in `package.json`: pnpm installs it automatically.
 - **Vite peer range**: `~7.3 || 8`. The plugin uses Vite's environment API; older majors don't have it. Don't expand the peer range backwards without checking that runtime compatibility.
 
 ## Commands
@@ -32,9 +32,9 @@ Run from the repo root unless noted.
 - `pnpm build` — build the package.
 - `pnpm test` — runs every script matching `test:*` (uses pnpm's `/^test:/` pattern syntax). Adding a new `test:foo` script auto-joins the suite — no test runner registry to update.
 - `pnpm run ci` — runs the end-to-end suite in [ci/](ci/) against the **built** package and every example under real Vite + puppeteer. Two gotchas: (a) the script does not auto-build, so a stale or missing `packages/vavite/dist/` will silently invalidate the run — `pnpm build` first; (b) must be spelled `pnpm run ci`, not `pnpm ci` — pnpm treats bare `pnpm ci` as a built-in alias for `pnpm install --frozen-lockfile`, which shadows this script. The bun-server example needs `bun` on PATH; the CI workflow installs it explicitly.
-- `pnpm format` — Prettier write across the repo.
+- `pnpm format` — Oxfmt write across the repo.
 
-Inside [packages/vavite/](packages/vavite/), `pnpm test` fans out to `test:typecheck` (`tsc -p tsconfig.json`), `test:lint` (eslint), and `test:package` (publint). No unit tests inside the package — coverage lives in [ci/](ci/) instead.
+Inside [packages/vavite/](packages/vavite/), `pnpm test` fans out to `test:typecheck` (`tsc -p tsconfig.json`), `test:lint` (oxlint), and `test:package` (publint). No unit tests inside the package — coverage lives in [ci/](ci/) instead.
 
 ## Versioning and publishing
 
