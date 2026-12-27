@@ -1,7 +1,9 @@
 {
+	"$schema": "./node_modules/oxfmt/configuration_schema.json",
 	"trailingComma": "all",
 	"printWidth": 80,
 	"useTabs": true,
+	"sortPackageJson": false,
 	"overrides": [
 		{
 			"files": ["**/*.md"],
@@ -17,5 +19,6 @@
 				"useTabs": false
 			}
 		}
-	]
+	],
+	"ignorePatterns": ["pnpm-lock.yaml"]
 }

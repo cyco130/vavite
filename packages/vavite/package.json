@@ -32,20 +32,20 @@
     "prepack": "pnpm build",
     "test": "pnpm run /^test:/",
     "test:typecheck": "tsc -p tsconfig.json",
-    "test:lint": "eslint . --max-warnings 0",
+    "test:lint": "oxlint --deny-warnings",
     "test:package": "publint"
   },
   "dependencies": {
-    "http-proxy-3": "^1.23.3"
+    "http-proxy-3": "^2.0.2"
   },
   "devDependencies": {
-    "@cyco130/eslint-config": "^9.0.4",
+    "@cyco130/oxlint-config": "^0.1.0",
     "@types/node": "^22.20.8",
-    "eslint": "^10.17.0",
+    "oxlint": "^1.99.0",
     "publint": "^0.3.25",
-    "tsdown": "0.23.11",
-    "typescript": "^6.0.3",
-    "vite": "^8.4.5"
+    "tsdown": "0.23.13",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
   },
   "peerDependencies": {
     "vite": "~7.3 || 8"
