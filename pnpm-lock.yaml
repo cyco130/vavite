@@ -234,7 +234,7 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
       vavite:
-        specifier: 7.0.2
+        specifier: 7.0.3
         version: link:../../packages/vavite
       vite:
         specifier: ^8.4.6
@@ -256,7 +256,7 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
       vavite:
-        specifier: 7.0.2
+        specifier: 7.0.3
         version: link:../../packages/vavite
       vite:
         specifier: ^8.4.6
@@ -278,7 +278,7 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
       vavite:
-        specifier: 7.0.2
+        specifier: 7.0.3
         version: link:../../packages/vavite
       vite:
         specifier: ^8.4.6
@@ -297,7 +297,7 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
       vavite:
-        specifier: 7.0.2
+        specifier: 7.0.3
         version: link:../../packages/vavite
       vite:
         specifier: ^8.4.6
@@ -316,7 +316,7 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
       vavite:
-        specifier: 7.0.2
+        specifier: 7.0.3
         version: link:../../packages/vavite
       vite:
         specifier: ^8.4.6
@@ -341,7 +341,7 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
       vavite:
-        specifier: 7.0.2
+        specifier: 7.0.3
         version: link:../../packages/vavite
       vite:
         specifier: ^8.4.6
@@ -372,7 +372,7 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
       vavite:
-        specifier: 7.0.2
+        specifier: 7.0.3
         version: link:../../packages/vavite
       vite:
         specifier: ^8.4.6
@@ -387,7 +387,7 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
       vavite:
-        specifier: 7.0.2
+        specifier: 7.0.3
         version: link:../../packages/vavite
       vite:
         specifier: ^8.4.6
@@ -402,7 +402,7 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
       vavite:
-        specifier: 7.0.2
+        specifier: 7.0.3
         version: link:../../packages/vavite
       vite:
         specifier: ^8.4.6
@@ -439,7 +439,7 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
       vavite:
-        specifier: 7.0.2
+        specifier: 7.0.3
         version: link:../../packages/vavite
       vite:
         specifier: ^8.4.6
@@ -467,7 +467,7 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
       vavite:
-        specifier: 7.0.2
+        specifier: 7.0.3
         version: link:../../packages/vavite
       vite:
         specifier: ^8.4.6
