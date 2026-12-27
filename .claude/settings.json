@@ -40,9 +40,8 @@
 			"Bash(git stash list)",
 			"Bash(git config --get:*)",
 			"Bash(tsc --noEmit:*)",
-			"Bash(eslint:*)",
-			"Bash(prettier --check:*)",
-			"Bash(prettier --write:*)",
+			"Bash(oxlint:*)",
+			"Bash(oxfmt:*)",
 			"Bash(publint:*)",
 			"Bash(vitest run:*)",
 			"Bash(readlink:*)"
