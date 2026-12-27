@@ -274,7 +274,9 @@ if (import.meta.hot) {
 }
 ```
 
-Unlike Vite itself, `vavite` will call `dispose` and `prune` handlers on server restart as well to allow cleaning up resources properly. So you can rely on these handlers to be called whenever your server code is reloaded, either due to a hot reload or a server restart.
+Vite itself only calls `dispose` handlers on a hot update. To allow cleaning up resources properly, `vavite` also calls them on a full reload, which is what happens when no module accepts an update and Vite runs all of your server code again. On a server restart, it calls both the `dispose` and the `prune` handlers. So you can rely on the `dispose` handlers to be called whenever your server code is reloaded, whether due to a hot update, a full reload, or a server restart.
+
+Write `import.meta.hot.accept()` out in full. Vite finds the call by looking for that text in your code, so it doesn't see one made through an alias like `const hot = import.meta.hot; hot.accept()`, and every update that reaches such a module ends in a full reload.
 
 If the resource in question is expensive to create, you may want to reuse it across hot reloads if the configuration hasn't changed with the following pattern:
 
